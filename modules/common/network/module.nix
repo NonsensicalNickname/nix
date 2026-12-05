@@ -14,7 +14,12 @@ in
     networking = mkMerge [
         {
             networkmanager.enable = true;
-            firewall.enable = true;
+            firewall = {
+                enable = true; 
+                allowedTCPPorts = [
+                    2234 # slsk 
+                ];
+            };
         }
         (mkIf useUnbound {
             nameservers = [ "127.0.0.1" ];
