@@ -84,6 +84,7 @@ in
                         "lk-jwt-service.service"
                         "livekit.service"
                     ];
+
                     wantedBy = [ "multi-user.target" ];
                     path = with pkgs; [
                         livekit
@@ -100,7 +101,10 @@ in
                     unitConfig.ConditionPathExists = "!${keyFile}";
                 };
 
-                systemd.services.lk-jwt-service.environment.LIVEKIT_FULL_ACCESS_HOMESERVERS = "matrix.cdwn.gay";
+                systemd.services.lk-jwt-service.environment = {
+                    LIVEKIT_FULL_ACCESS_HOMESERVERS = "matrix.cdwn.gay";
+                    LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS = "ouppy.gay";
+                };
 
                 networking = {
                     firewall.allowedTCPPorts = [
