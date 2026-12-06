@@ -15,9 +15,9 @@ in
         {
             networkmanager.enable = true;
             firewall = {
-                enable = true; 
+                enable = true;
                 allowedTCPPorts = [
-                    2234 # slsk 
+                    2234 # slsk
                 ];
             };
         }

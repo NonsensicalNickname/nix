@@ -103,7 +103,7 @@ in
 
                 systemd.services.lk-jwt-service.environment = {
                     LIVEKIT_FULL_ACCESS_HOMESERVERS = "matrix.cdwn.gay";
-                    LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS = "ouppy.gay";
+                    LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS = "*";
                 };
 
                 networking = {
