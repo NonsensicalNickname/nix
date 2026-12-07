@@ -1,16 +1,28 @@
 {
     config,
+    lib,
     ...
 }:
 let
+    inherit (import ../../utils { inherit lib; }) mkContainer;
     cfg = config.modules.containers;
+    enabledContainers = cfg.enabledContainers;
+
+    # probably not useful, just do mkIf with hasAttr i think. it can stay for now so
+    # that i dont forget though
+    prevOr = name: default: if builtins.hasAttr name cfg then cfg.${name} else default;
+
+    containerAttrsets = map (containerFile: (import containerFile) lib) [
+        ./murmur.nix
+        ./httpd.nix
+    ];
 in
 {
     imports = [
-        ./httpd.nix
         ./continuwuity.nix
-        ./murmur.nix
     ];
+
+    boot.enableContainers = cfg.enable;
 
     networking.nftables.enable = true;
     networking.bridges.br-containers.interfaces = [ ];
@@ -22,18 +34,41 @@ in
         }
     ];
 
+    security.acme = {
+        acceptTerms = true;
+        certs."cdwn.gay" = {
+            email = "ceridwen@tutamail.com";
+            group = config.services.nginx.group;
+            extraDomainNames = [
+                "matrix.cdwn.gay"
+                "barking.cdwn.gay"
+            ];
+        };
+    };
+
+    containers = lib.listToAttrs (
+        map (
+            containerAttrset:
+            let
+                container = mkContainer containerAttrset;
+            in
+            {
+                name = container.name;
+                value = lib.mkIf (builtins.elem container.name enabledContainers) container.body;
+            }
+        ) containerAttrsets
+    );
+
     networking.firewall = {
         allowedTCPPorts = [
             80
             443
             8448 # matrix
-            64738 # murmur
             7880
             7881
         ];
 
         allowedUDPPorts = [
-            64738 # murmur
             7882
         ];
 
@@ -72,6 +107,7 @@ in
         ];
     };
 
+    # nought but nginx below this point !!!
     services.nginx = {
         enable = true;
         recommendedProxySettings = true;
@@ -152,18 +188,4 @@ in
             };
         };
     };
-
-    security.acme = {
-        acceptTerms = true;
-        certs."cdwn.gay" = {
-            email = "ceridwen@tutamail.com";
-            group = config.services.nginx.group;
-            extraDomainNames = [
-                "matrix.cdwn.gay"
-                "barking.cdwn.gay"
-            ];
-        };
-    };
-
-    boot.enableContainers = cfg.enable;
 }

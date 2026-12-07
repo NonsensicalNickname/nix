@@ -1,14 +1,11 @@
 {
     pkgs,
-    lib,
     config,
     configured,
     flakeroot,
     ...
 }:
 let
-    inherit (lib) mkIf;
-    inherit (import "${flakeroot}/helpers") mkIfElse;
     display = configured.device.display;
     scripts = "${flakeroot}/res/scripts";
     wobsock = "$XDG_RUNTIME_DIR/wobsock.sock";

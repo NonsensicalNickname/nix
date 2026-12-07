@@ -12,5 +12,52 @@ in
         ]);
 
     mkContainer =
-        enabledContainers: { name, body }: (mkIf (builtins.elem name enabledContainers) body).content;
+        {
+            name,
+            number,
+            needsNetwork ? false,
+            allowedTCPPorts ? [ ],
+            allowedUDPPorts ? [ ],
+            extraConfig ? { },
+        }:
+        {
+            inherit name;
+            body = {
+                autoStart = true;
+                privateNetwork = true;
+
+                hostBridge = "br-containers";
+                localAddress = "10.100.0.${toString number}/24";
+
+                config =
+                    {
+                        config,
+                        ...
+                    }:
+                    mkMerge [
+                        extraConfig
+                        {
+                            networking = mkMerge [
+                                {
+                                    firewall = {
+                                        inherit allowedTCPPorts;
+                                        inherit allowedUDPPorts;
+                                    };
+                                }
+                                (mkIf needsNetwork {
+                                    useHostResolvConf = lib.mkForce false;
+                                    nameservers = [ "10.100.0.1" ];
+
+                                    defaultGateway = {
+                                        address = "10.100.0.1";
+                                        interface = "eth0";
+                                    };
+                                })
+                            ];
+
+                            system.stateVersion = config.system.nixos.release;
+                        }
+                    ];
+            };
+        };
 }
