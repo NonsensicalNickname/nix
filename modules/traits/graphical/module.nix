@@ -58,6 +58,6 @@ in
         pkgs.mumble
         pkgs.chameleos
         pkgs.wob
-        patched-pkgs.sable-desktop
+        # patched-pkgs.sable-desktop
     ];
 }

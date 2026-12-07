@@ -69,6 +69,12 @@ in
                 center-focused-column = "never";
             };
 
+            window-rules = [
+                {
+                    draw-border-with-background = false;
+                }
+            ];
+
             workspaces = {
                 "buffer".name = "buffer";
                 "browser".name = "browser";
