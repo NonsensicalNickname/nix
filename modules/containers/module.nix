@@ -23,6 +23,7 @@ let
                 ./murmur.nix
                 ./httpd.nix
                 ./continuwuity.nix
+                ./cgit.nix
             ];
 
     containersWithAttr = attr: lib.filter (container: lib.hasAttr attr container) containerAttrsets;
@@ -112,6 +113,11 @@ in
                 sourcePort = 7882;
                 destination = "10.100.0.2:7882";
                 proto = "udp";
+            }
+            {
+                sourcePort = 2222;
+                destination = "10.100.0.5:22";
+                proto = "tcp";
             }
         ];
     };

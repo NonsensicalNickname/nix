@@ -2,6 +2,7 @@
 {
     programs.git = {
         enable = true;
+        config.init.defaultBranch = "main";
         settings = {
             user = {
                 name = "ceridwen15";
