@@ -19,6 +19,7 @@ in
             allowedTCPPorts ? [ ],
             allowedUDPPorts ? [ ],
             extraConfig ? { },
+            ...
         }:
         {
             inherit name;

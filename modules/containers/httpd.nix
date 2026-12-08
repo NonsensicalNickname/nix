@@ -1,4 +1,4 @@
-lib: {
+{ ... }: {
     name = "httpd";
     number = 3;
     allowedTCPPorts = [
@@ -9,6 +9,17 @@ lib: {
         services.httpd = {
             enable = true;
             adminAddr = "ceridwen@tutamail.com";
+        };
+    };
+    nginxHost = {
+        name = "cdwn.gay";
+        value = {
+            forceSSL = true;
+            enableACME = true;
+
+            locations."/" = {
+                proxyPass = "http://10.100.0.3:80";
+            };
         };
     };
 }

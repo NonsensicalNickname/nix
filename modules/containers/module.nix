@@ -1,5 +1,6 @@
 {
     config,
+    pkgs,
     lib,
     ...
 }:
@@ -8,20 +9,27 @@ let
     cfg = config.modules.containers;
     enabledContainers = cfg.enabledContainers;
 
-    # probably not useful, just do mkIf with hasAttr i think. it can stay for now so
-    # that i dont forget though
-    prevOr = name: default: if builtins.hasAttr name cfg then cfg.${name} else default;
+    containerAttrsets =
+        map
+            (
+                containerFile:
+                (import containerFile) {
+                    inherit config;
+                    inherit pkgs;
+                    inherit lib;
+                }
+            )
+            [
+                ./murmur.nix
+                ./httpd.nix
+                ./continuwuity.nix
+            ];
 
-    containerAttrsets = map (containerFile: (import containerFile) lib) [
-        ./murmur.nix
-        ./httpd.nix
-    ];
+    containersWithAttr = attr: lib.filter (container: lib.hasAttr attr container) containerAttrsets;
+
+    aggregateAttrs = attr: map (container: container.${attr}) (containersWithAttr attr);
 in
 {
-    imports = [
-        ./continuwuity.nix
-    ];
-
     boot.enableContainers = cfg.enable;
 
     networking.nftables.enable = true;
@@ -33,6 +41,26 @@ in
             prefixLength = 24;
         }
     ];
+
+    networking.firewall = {
+        allowedTCPPorts = lib.flatten (aggregateAttrs "allowedTCPPorts");
+        allowedUDPPorts = lib.flatten (aggregateAttrs "allowedUDPPorts");
+
+        # something something dns
+        interfaces.br-containers = {
+            allowedUDPPorts = [ 53 ];
+            allowedTCPPorts = [ 53 ];
+        };
+    };
+
+    services.nginx = {
+        enable = true;
+        recommendedProxySettings = true;
+        recommendedTlsSettings = true;
+        clientMaxBodySize = "20m";
+
+        virtualHosts = lib.listToAttrs (aggregateAttrs "nginxHost");
+    };
 
     security.acme = {
         acceptTerms = true;
@@ -58,25 +86,6 @@ in
             }
         ) containerAttrsets
     );
-
-    networking.firewall = {
-        allowedTCPPorts = [
-            80
-            443
-            8448 # matrix
-            7880
-            7881
-        ];
-
-        allowedUDPPorts = [
-            7882
-        ];
-
-        interfaces.br-containers = {
-            allowedUDPPorts = [ 53 ];
-            allowedTCPPorts = [ 53 ];
-        };
-    };
 
     networking.nat = {
         enable = true;
@@ -105,87 +114,5 @@ in
                 proto = "udp";
             }
         ];
-    };
-
-    # nought but nginx below this point !!!
-    services.nginx = {
-        enable = true;
-        recommendedProxySettings = true;
-        recommendedTlsSettings = true;
-        clientMaxBodySize = "20m";
-
-        virtualHosts = {
-            "cdwn.gay" = {
-                forceSSL = true;
-                enableACME = true;
-
-                locations."/" = {
-                    proxyPass = "http://10.100.0.3:80";
-                };
-            };
-
-            "matrix.cdwn.gay" = {
-                forceSSL = true;
-                useACMEHost = "cdwn.gay";
-
-                locations = {
-                    "/" = {
-                        proxyPass = "http://10.100.0.2:6167$request_uri";
-                    };
-
-                    "/.well-known/matrix/server" = {
-                        extraConfig = ''
-                            default_type application/json;
-                            return 200 '{"m.server":"matrix.cdwn.gay:443"}';
-                        '';
-                    };
-
-                    "/.well-known/matrix/client" = {
-                        extraConfig = ''
-                            default_type application/json;
-                            return 200 '
-                                {
-                                    "m.homeserver": {
-                                        "base_url": "https://matrix.cdwn.gay"
-                                    },
-                                    "m.identity_server": {
-                                        "base_url": "https://matrix.cdwn.gay"
-                                    },
-                                    "org.matrix.msc3575.proxy": {
-                                        "url": "https://matrix.cdwn.gay"
-                                    },
-                                    "org.matrix.msc4143.rtc_foci": [
-                                        {
-                                            "type": "livekit",    "livekit_service_url": "https://matrix.cdwn.gay/livekit/jwt"
-                                        }
-                                    ]
-                                } 
-                            ';
-                        '';
-                    };
-
-                    "^~ /livekit/jwt/" = {
-                        priority = 400;
-                        proxyPass = "http://10.100.0.2:${toString config.services.lk-jwt-service.port}/";
-                    };
-
-                    "^~ /livekit/sfu/" = {
-                        extraConfig = ''
-                            proxy_send_timeout 120;
-                            proxy_read_timeout 120;
-                            proxy_buffering off;
-
-                            proxy_set_header Accept-Encoding gzip;
-                            proxy_set_header Upgrade $http_upgrade;
-                            proxy_set_header Connection "upgrade";
-                        '';
-
-                        priority = 400;
-                        proxyPass = "http://10.100.0.2:${toString config.services.livekit.settings.port}/";
-                        proxyWebsockets = true;
-                    };
-                };
-            };
-        };
     };
 }

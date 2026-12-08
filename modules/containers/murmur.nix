@@ -1,4 +1,4 @@
-lib: {
+{ lib, ... }: {
     name = "murmur";
     number = 4;
     needsNetwork = true;

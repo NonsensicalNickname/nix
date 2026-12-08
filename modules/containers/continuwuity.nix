@@ -1,133 +1,170 @@
-{
-    lib,
-    config,
-    pkgs,
-    ...
-}:
+{ pkgs, ... }:
 let
-    inherit (lib) mkIf;
-    secrets = config.age.secrets;
     keyFile = "/run/livekit.key";
-    enabledContainers = config.modules.containers.enabledContainers;
-    name = "continuwuity";
+    lk-jwt-port = 8080;
+    livekit-port = 7880;
 in
 {
-    containers.${name} = mkIf (builtins.elem name enabledContainers) {
-        autoStart = true;
-        privateNetwork = true;
+    name = "continuwuity";
+    number = 2;
 
-        hostBridge = "br-containers";
-        localAddress = "10.100.0.2/24";
+    needsNetwork = true;
+    allowedTCPPorts = [
+        6167
+        8448
+        7881
+        livekit-port
+        lk-jwt-port
+    ];
+    allowedUDPPorts = [
+        7882
+    ];
 
-        config =
-            {
-                config,
-                ...
-            }:
-            {
-                services.matrix-continuwuity = {
-                    enable = true;
-                    settings = {
-                        global = {
-                            server_name = "matrix.cdwn.gay";
-                            allow_registration = true;
-                            registration_token = "543ut43utw%$#%^$5"; # TODO secret
-                            allow_encryption = true;
-                            allow_federation = true;
-                            allow_room_creation = false;
-                            trusted_servers = [ "matrix.org" ]; # TODO expand
-                            address = [ "0.0.0.0" ];
-                            new_user_displayname_suffix = "";
+    extraConfig = {
+        services.matrix-continuwuity = {
+            enable = true;
+            settings = {
+                global = {
+                    server_name = "matrix.cdwn.gay";
+                    allow_registration = true;
+                    registration_token = "543ut43utw%$#%^$5"; # TODO secret
+                    allow_encryption = true;
+                    allow_federation = true;
+                    allow_room_creation = false;
+                    trusted_servers = [ "matrix.org" ]; # TODO expand
+                    address = [ "0.0.0.0" ];
+                    new_user_displayname_suffix = "";
 
-                            well_known = {
-                                server = "matrix.cdwn.gay:443";
-                                client = "https://matrix.cdwn.gay";
-                            };
+                    well_known = {
+                        server = "matrix.cdwn.gay:443";
+                        client = "https://matrix.cdwn.gay";
+                    };
 
-                            matrix_rtc = {
-                                foci = [
+                    matrix_rtc = {
+                        foci = [
+                            {
+                                type = "livekit";
+                                livekit_service_url = "https://matrix.cdwn.gay/livekit/jwt";
+                            }
+                        ];
+                    };
+
+                    # TODO section
+                    auto_join_rooms = [ ];
+                    admins_list = [ "@ceridwen:matrix.cdwn.gay" ];
+                };
+            };
+        };
+
+        services.livekit = {
+            enable = true;
+            openFirewall = true;
+            inherit keyFile;
+            settings.rtc = {
+                tcp_port = 7881;
+                udp_port = 7882;
+                port_range_start = 0;
+                port_range_end = 0;
+                use_external_ip = true;
+            };
+        };
+
+        services.lk-jwt-service = {
+            enable = true;
+            livekitUrl = "wss://matrix.cdwn.gay/livekit/sfu";
+            inherit keyFile;
+        };
+
+        systemd.services.livekit-key = {
+            before = [
+                "lk-jwt-service.service"
+                "livekit.service"
+            ];
+
+            wantedBy = [ "multi-user.target" ];
+            path = with pkgs; [
+                livekit
+                coreutils
+                gawk
+            ];
+
+            script = ''
+                echo "Key missing, generating key"
+                echo "lk-jwt-service: $(livekit-server generate-keys | tail -1 | awk '{print $3}')" > "${keyFile}"
+            '';
+
+            serviceConfig.Type = "oneshot";
+            unitConfig.ConditionPathExists = "!${keyFile}";
+        };
+
+        systemd.services.lk-jwt-service.environment = {
+            LIVEKIT_FULL_ACCESS_HOMESERVERS = "matrix.cdwn.gay";
+            LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS = "*";
+        };
+    };
+    nginxHost = {
+        name = "matrix.cdwn.gay";
+        value = {
+            forceSSL = true;
+            useACMEHost = "cdwn.gay";
+
+            locations = {
+                "/" = {
+                    proxyPass = "http://10.100.0.2:6167$request_uri";
+                };
+
+                "/.well-known/matrix/server" = {
+                    extraConfig = ''
+                        default_type application/json;
+                        return 200 '{"m.server":"matrix.cdwn.gay:443"}';
+                    '';
+                };
+
+                "/.well-known/matrix/client" = {
+                    extraConfig = ''
+                        default_type application/json;
+                        return 200 '
+                            {
+                                "m.homeserver": {
+                                    "base_url": "https://matrix.cdwn.gay"
+                                },
+                                "m.identity_server": {
+                                    "base_url": "https://matrix.cdwn.gay"
+                                },
+                                "org.matrix.msc3575.proxy": {
+                                    "url": "https://matrix.cdwn.gay"
+                                },
+                                "org.matrix.msc4143.rtc_foci": [
                                     {
-                                        type = "livekit";
-                                        livekit_service_url = "https://matrix.cdwn.gay/livekit/jwt";
+                                        "type": "livekit",    "livekit_service_url": "https://matrix.cdwn.gay/livekit/jwt"
                                     }
-                                ];
-                            };
-
-                            # TODO section
-                            auto_join_rooms = [ ];
-                            admins_list = [ "@ceridwen:matrix.cdwn.gay" ];
-                        };
-                    };
+                                ]
+                            } 
+                        ';
+                    '';
                 };
 
-                services.livekit = {
-                    enable = true;
-                    openFirewall = true;
-                    inherit keyFile;
-                    settings.rtc = {
-                        tcp_port = 7881;
-                        udp_port = 7882;
-                        port_range_start = 0;
-                        port_range_end = 0;
-                        use_external_ip = true;
-                    };
+                "^~ /livekit/jwt/" = {
+                    priority = 400;
+                    proxyPass = "http://10.100.0.2:${toString lk-jwt-port}/";
                 };
 
-                services.lk-jwt-service = {
-                    enable = true;
-                    livekitUrl = "wss://matrix.cdwn.gay/livekit/sfu";
-                    inherit keyFile;
-                };
+                "^~ /livekit/sfu/" = {
+                    extraConfig = ''
+                        proxy_send_timeout 120;
+                        proxy_read_timeout 120;
+                        proxy_buffering off;
 
-                systemd.services.livekit-key = {
-                    before = [
-                        "lk-jwt-service.service"
-                        "livekit.service"
-                    ];
-
-                    wantedBy = [ "multi-user.target" ];
-                    path = with pkgs; [
-                        livekit
-                        coreutils
-                        gawk
-                    ];
-
-                    script = ''
-                        echo "Key missing, generating key"
-                        echo "lk-jwt-service: $(livekit-server generate-keys | tail -1 | awk '{print $3}')" > "${keyFile}"
+                        proxy_set_header Accept-Encoding gzip;
+                        proxy_set_header Upgrade $http_upgrade;
+                        proxy_set_header Connection "upgrade";
                     '';
 
-                    serviceConfig.Type = "oneshot";
-                    unitConfig.ConditionPathExists = "!${keyFile}";
+                    priority = 400;
+                    proxyPass = "http://10.100.0.2:${toString livekit-port}/";
+                    proxyWebsockets = true;
                 };
-
-                systemd.services.lk-jwt-service.environment = {
-                    LIVEKIT_FULL_ACCESS_HOMESERVERS = "matrix.cdwn.gay";
-                    LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS = "*";
-                };
-
-                networking = {
-                    firewall.allowedTCPPorts = [
-                        6167
-                        7880
-                        7881
-                        8080
-                    ];
-
-                    firewall.allowedUDPPorts = [
-                        7882
-                    ];
-
-                    useHostResolvConf = lib.mkForce false;
-                    nameservers = [ "10.100.0.1" ];
-
-                    defaultGateway = {
-                        address = "10.100.0.1";
-                        interface = "eth0";
-                    };
-                };
-
-                system.stateVersion = config.system.nixos.release;
             };
+        };
     };
 }
