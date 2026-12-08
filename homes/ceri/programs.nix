@@ -2,7 +2,6 @@
 {
     programs.git = {
         enable = true;
-        config.init.defaultBranch = "main";
         settings = {
             user = {
                 name = "ceridwen15";
@@ -10,6 +9,7 @@
                 signingkey = "41E1454BBAD931DA";
             };
             commit.gpgsign = true;
+            init.defaultBranch = "main";
         };
     };
 
