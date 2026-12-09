@@ -1,11 +1,11 @@
-{ pkgs, ... }:
+{ pkgs, config', ... }:
 {
     programs.git = {
         enable = true;
         settings = {
             user = {
                 name = "ceridwen15";
-                email = "ceridwen@tutamail.com";
+                email = "me@cdwn.gay";
                 signingkey = "41E1454BBAD931DA";
             };
             commit.gpgsign = true;
@@ -44,5 +44,38 @@
                 border = "ea9a97ff";
             };
         };
+    };
+
+    programs.aerc = {
+        enable = true;
+        extraConfig.general.unsafe-accounts-conf = true;
+    };
+
+    accounts.email.accounts."ceridwen" = {
+        enable = true;
+        primary = true;
+        address = "me@cdwn.gay";
+        realName = "Ceridwen Weaving";
+        userName = "me@cdwn.gay";
+        gpg.key = "41E1454BBAD931DA";
+
+        passwordCommand = [
+            "cat"
+            "${config'.age.secrets.email-app-password.path}"
+        ];
+
+        imap = {
+            host = "imap.purelymail.com";
+            port = 993;
+            tls.enable = true;
+        };
+
+        smtp = {
+            host = "smtp.purelymail.com";
+            port = 465;
+            tls.enable = true;
+        };
+
+        aerc.enable = true;
     };
 }

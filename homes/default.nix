@@ -12,6 +12,7 @@ let
     inherit (config) modules;
 
     configured = modules;
+    config' = config;
     flakeroot = toString ../.;
 
     specialArgs = {
@@ -19,6 +20,7 @@ let
             inputs
             self
             inputs'
+            config'
             configured
             self'
             flakeroot

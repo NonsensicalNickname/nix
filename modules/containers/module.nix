@@ -54,7 +54,7 @@ in
         };
     };
 
-    services.nginx = {
+    services.nginx = lib.mkIf cfg.enable {
         enable = true;
         recommendedProxySettings = true;
         recommendedTlsSettings = true;
@@ -63,7 +63,7 @@ in
         virtualHosts = lib.listToAttrs (aggregateAttrs "nginxHost");
     };
 
-    security.acme = {
+    security.acme = lib.mkIf cfg.enable {
         acceptTerms = true;
         certs."cdwn.gay" = {
             email = "ceridwen@tutamail.com";
@@ -88,7 +88,7 @@ in
         ) containerAttrsets
     );
 
-    networking.nat = {
+    networking.nat = lib.mkIf cfg.enable {
         enable = true;
         internalInterfaces = [ "br-containers" ];
         externalInterface = "enp0s31f6";

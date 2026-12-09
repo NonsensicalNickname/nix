@@ -9,7 +9,10 @@
     ];
 
     age.secrets = {
-        porkbunAPIKey.file = ./porkbunAPIKey.age;
-        porkbunAPISecretKey.file = ./porkbunAPISecretKey.age;
+        email-app-password = {
+            file = ./email-app-password.age;
+            owner = "ceri";
+            mode = "1400";
+        };
     };
 }
