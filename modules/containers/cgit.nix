@@ -3,6 +3,7 @@ let
     cgitPackage = pkgs.cgit.overrideAttrs (old: {
         postInstall = (old.postInstall or "") + ''
             cp ${./cgit.css} $out/cgit/cgit.css
+            cp ${./cgit-footer.html} $out/cgit/cgit-footer.html
             cp ${./syntax-highlighting.py} $out/cgit/syntax-highlighting.py
         '';
     });
@@ -47,8 +48,7 @@ in
                 source-filter = "${syntaxHighlighter}";
                 about-filter = "${cgitPackage}/lib/cgit/filters/about-formatting.sh";
 
-                # this should be a file
-                footer = "woof!!";
+                footer = "${cgitPackage}/cgit/cgit-footer.html";
                 max-stats = "year";
                 root-title = "git.cdwn.gay";
                 root-desc = "ceridwen's projects";
