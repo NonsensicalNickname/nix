@@ -1,6 +1,20 @@
 { pkgs, ... }:
 let
-    cgitPackage = pkgs.cgit;
+    cgitPackage = pkgs.cgit.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+            cp ${./cgit.css} $out/cgit/cgit.css
+            cp ${./syntax-highlighting.py} $out/cgit/syntax-highlighting.py
+        '';
+    });
+
+    pythonEnv = pkgs.python314.withPackages (ps: [
+        ps.pygments
+        ps.catppuccin
+    ]);
+
+    syntaxHighlighter = pkgs.writeShellScript "cgit-syntax-highlighting" ''
+        exec ${pythonEnv}/bin/python3 ${cgitPackage}/cgit/syntax-highlighting.py "$@"
+    '';
 in
 {
     name = "cgit";
@@ -15,14 +29,14 @@ in
             user = "git";
             group = "git";
             enable = true;
-            package = cgitPackage;
             gitHttpBackend.enable = true;
             gitHttpBackend.checkExportOkFiles = false;
+            package = cgitPackage;
 
             settings = {
+                css = "/cgit.css";
                 # TODO:
-                # css and logo
-                # perhaps email-filter
+                # logo, perhaps email-filter
                 enable-blame = true;
                 enable-commit-graph = true;
                 enable-follow-links = true;
@@ -30,9 +44,10 @@ in
                 enable-log-linecount = true;
                 remove-suffix = true;
 
-                source-filter = "${cgitPackage}/lib/cgit/filters/syntax-highlighting.py";
+                source-filter = "${syntaxHighlighter}";
                 about-filter = "${cgitPackage}/lib/cgit/filters/about-formatting.sh";
 
+                # this should be a file
                 footer = "woof!!";
                 max-stats = "year";
                 root-title = "git.cdwn.gay";
@@ -46,6 +61,8 @@ in
                     "https://git.cdwn.gay/$CGIT_REPO_URL"
                     "ssh://git@git.cdwn.gay:2222/$CGIT_REPO_URL"
                 ];
+
+                robots = "noindex, nofollow";
                 project-list = "/srv/git/projects.list";
                 enable-git-config = true;
             };
@@ -62,6 +79,10 @@ in
             description = "ceridwen";
             adminPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINx9SwAa8vqmIIj1f0xxgqvEjrmggS6hC1a0ylHuFdcw ceri@andropov";
             dataDir = "/srv/git";
+            extraGitoliteRc = ''
+                $RC{UMASK} = 0027;
+                $RC{WRITER_CAN_UPDATE_DESC} = 1;
+            '';
         };
 
         programs.git = {
