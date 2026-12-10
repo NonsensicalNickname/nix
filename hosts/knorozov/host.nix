@@ -12,7 +12,7 @@
 
         containers.enabledContainers = [
             "continuwuity"
-            "httpd"
+            "web"
             "cgit"
             "murmur"
         ];

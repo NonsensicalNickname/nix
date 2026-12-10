@@ -21,7 +21,7 @@ let
             )
             [
                 ./murmur.nix
-                ./httpd.nix
+                ./web.nix
                 ./continuwuity.nix
                 ./cgit.nix
             ];
