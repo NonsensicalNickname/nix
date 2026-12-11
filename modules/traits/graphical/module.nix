@@ -1,23 +1,8 @@
 {
-    lib,
     pkgs,
+    inputs,
     ...
 }:
-let
-    patched-pkgs =
-        let
-            patched-nixpkgs = pkgs.applyPatches {
-                src = pkgs.path;
-                patches = lib.singleton (
-                    pkgs.fetchpatch {
-                        url = "https://github.com/NixOS/nixpkgs/pull/573087.diff";
-                        hash = "sha256-xKHQwVpt73iHZMHkR0Z0Mb/oy7lm6PfhkXUZ6rV96sg=";
-                    }
-                );
-            };
-        in
-        import patched-nixpkgs { inherit (pkgs) config; };
-in
 {
     xdg.portal = {
         config.common = {
@@ -58,6 +43,6 @@ in
         pkgs.mumble
         pkgs.chameleos
         pkgs.wob
-        # patched-pkgs.sable-desktop
+        inputs.sable.packages.x86_64-linux.sable-desktop
     ];
 }

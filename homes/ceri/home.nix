@@ -4,7 +4,7 @@
         with inputs;
         [
             niri.homeModules.niri
-            nvf.homeManagerModules.default
+            nvf.homeModules.default
         ]
         ++ [
             ./packages.nix

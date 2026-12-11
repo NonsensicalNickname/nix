@@ -24,6 +24,9 @@
 
         frc-nix.url = "github:frc4451/frc-nix";
         frc-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+        sable.url = "github:sableclient/sable-next";
+        sable.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     outputs =
