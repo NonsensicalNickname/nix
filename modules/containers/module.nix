@@ -23,7 +23,7 @@ let
                 ./murmur.nix
                 ./web.nix
                 ./continuwuity.nix
-                ./cgit.nix
+                ./cgit
             ];
 
     containersWithAttr = attr: lib.filter (container: lib.hasAttr attr container) containerAttrsets;
