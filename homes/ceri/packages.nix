@@ -25,7 +25,6 @@
         wl-clipboard
         microfetch
         tealdeer
-        syncthing
         nautilus
         pinentry-curses
         ascii
@@ -52,14 +51,12 @@
         r2modman
 
         # GUI other
-        google-chrome
         angryipscanner
         chromium
         slack
         qutebrowser
         krita
         pwvucontrol
-        iamb
         nicotine-plus
         vesktop
         keepassxc
@@ -70,16 +67,13 @@
 
         # TUI apps
         wiremix
-        bulletty
-        # presenterm
         wikiman
         gdu
         yazi
-        tiny
 
         # PL
         factor-lang
-        # isabelle
+        isabelle
         typst
         jdk17
         python3
