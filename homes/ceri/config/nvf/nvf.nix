@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ ... }:
 {
     # TODO
     # mini-snippets

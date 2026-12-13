@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
     programs.nvf.settings.vim.mini = {
         pairs.enable = true;
@@ -13,7 +13,6 @@
         animate.enable = true;
         icons.enable = true;
         completion.enable = true;
-        surround.enable = true;
     };
 
     programs.nvf.settings.vim.lazy.enable = true;
@@ -47,6 +46,15 @@
                     local a = "a"
                     return buf_id .. MiniTabline.default_format(buf_id, label)
                     end,
+                }
+            '';
+        };
+
+        mini-surround = {
+            package = pkgs.vimPlugins.mini-surround;
+            setup = ''
+                require("mini.surround").setup {
+                    respect_selection_type = true,
                 }
             '';
         };
