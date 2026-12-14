@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ ... }:
 {
     programs.nvf.settings.vim.keymaps = [
         {
@@ -38,13 +38,13 @@
             action = ":lua MiniFiles.open()<CR>";
         }
         {
-            key = "<A-]>";
+            key = "<Right>";
             mode = "n";
             silent = true;
             action = "<Cmd>bnext<CR>";
         }
         {
-            key = "<A-[>";
+            key = "<Left>";
             mode = "n";
             silent = true;
             action = "<Cmd>bprevious<CR>";
