@@ -24,6 +24,7 @@
             external = true;
         };
 
+        development.languageEnvs.enableAll = true;
         network.dnsResolver = "unbound";
     };
 

@@ -83,15 +83,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796550720,
-        "narHash": "sha256-esWyoxGBJ1cPC2jm6ywMr3wUgDv1S/Qphei7b7adW1E=",
+        "lastModified": 1796022155,
+        "narHash": "sha256-bDADaH2xX9/jtv9E4SaJexadTEZjNoVz7KlYYE2GU1s=",
         "owner": "frc4451",
         "repo": "frc-nix",
-        "rev": "747d667bcb7a8e609a75e70afea33321809f8288",
+        "rev": "9814888eaaf1c2014a23a3d2b1c5f3e9efb7aaca",
         "type": "github"
       },
       "original": {
         "owner": "frc4451",
+        "ref": "season/2026",
         "repo": "frc-nix",
         "type": "github"
       }

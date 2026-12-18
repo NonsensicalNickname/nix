@@ -22,7 +22,7 @@
         agenix.url = "github:ryantm/agenix";
         agenix.inputs.nixpkgs.follows = "nixpkgs";
 
-        frc-nix.url = "github:frc4451/frc-nix";
+        frc-nix.url = "github:frc4451/frc-nix?ref=season/2026";
         frc-nix.inputs.nixpkgs.follows = "nixpkgs";
 
         sable.url = "github:sableclient/sable-next";

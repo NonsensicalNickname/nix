@@ -12,6 +12,8 @@
             enable = true;
             emulation.enable = true;
         };
+
+        development.languageEnvs.enableAll = true;
     };
 
     config.system.stateVersion = "26.11";

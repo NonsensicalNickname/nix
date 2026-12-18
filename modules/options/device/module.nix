@@ -4,7 +4,6 @@
 }:
 let
     inherit (lib.options) mkOption;
-    inherit (lib) mkEnableOption;
     inherit (lib.types)
         bool
         str
