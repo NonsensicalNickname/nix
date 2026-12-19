@@ -24,7 +24,12 @@
             external = true;
         };
 
-        development.languageEnvs.enableAll = true;
+        development = {
+            languageEnvs.enableAll = true;
+            emacs = {
+                enable = true;
+            };
+        };
         network.dnsResolver = "unbound";
     };
 

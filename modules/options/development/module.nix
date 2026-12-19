@@ -4,8 +4,8 @@
     ...
 }:
 let
-    inherit (lib.options) mkOption;
-    inherit (lib.types) bool;
+    inherit (lib.options) mkOption mkEnableOption;
+    inherit (lib.types) bool listOf str;
 
     self = config.modules.development;
 
@@ -28,6 +28,20 @@ in
 
             frc.enable = mkEnableWithAll "frc";
             rust.enable = mkEnableWithAll "rust";
+        };
+
+        emacs = {
+            enable = mkEnableOption "emacs";
+
+            packages = mkOption {
+                type = listOf str;
+                default = [ ];
+            };
+
+            grammars = mkOption {
+                type = listOf str;
+                default = [ ];
+            };
         };
     };
 }

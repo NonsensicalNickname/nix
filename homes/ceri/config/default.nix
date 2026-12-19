@@ -6,5 +6,6 @@
         ./rmpc
         ./librewolf
         ./nvf
+        ./emacs
     ];
 }
