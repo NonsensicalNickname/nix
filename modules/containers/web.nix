@@ -2,8 +2,8 @@
 let
     sitesRepo = pkgs.fetchgit {
         url = "https://git.cdwn.gay/personal-site";
-        rev = "048d82bb1ed61f808fd24abcd1a0733975c06c8e";
-        hash = "sha256-5gf0/JwRmkq1IeNl3ytvYPdj1iS7wTbA/7IcOII2dAc=";
+        rev = "713d352a984a273dbd24689a042fe7f015adb938";
+        hash = "sha256-c3GntOUzdPi8x+lAivlXQV8+HrFQmbdbKrh68p7u100=";
     };
 
     initrcFile = pkgs.writeTextFile {
@@ -34,6 +34,24 @@ let
         exec ${pkgs._9base}/bin/rc ./werc.rc
     '';
 
+    bridge = pkgs.fetchgit {
+        url = "https://github.com/RisingThumb/bridge";
+        rev = "4827dc42cb823841f9025c76d6e1b27bfa5eb9db";
+        hash = "sha256-MDJvc5FooUPIyh7hP4+2EmQAdnMMNURkJYfW5MpDNus=";
+    };
+
+    dirdir = pkgs.fetchgit {
+        url = "https://github.com/RisingThumb/dirdir";
+        rev = "584ed1be527ce461d92815f9605991ac42762be7";
+        hash = "sha256-vw7AVxxmj9LhJZNGSIPoP+xO9yVrqPQaemwCnSCAwbY=";
+    };
+
+    barf = pkgs.fetchgit {
+        url = "git://shithub.us/sl/barf";
+        rev = "1668b09fd6bcbc94a5ad9acde917de358424cf75";
+        hash = "sha256-+SFjzu77zskm+go2Xt9Ty1Mg1IiaL0VFpyzX/zSo6aY=";
+    };
+
     werc = pkgs.stdenv.mkDerivation {
         pname = "werc";
         version = "1.0";
@@ -51,7 +69,6 @@ let
         installPhase = ''
             mkdir $out
             cp -r * $out/
-            cp -r sites/default.cat-v.org $out/sites/localhost
 
             substituteInPlace $out/bin/werc.rc \
                 --replace-fail "/bin/rc" "${pkgs._9base}/bin/rc" \
@@ -62,7 +79,15 @@ let
             substituteInPlace $out/bin/cgilib.rc \
                 --replace-fail "/bin/echo" "${pkgs._9base}/bin/echo"
 
+            substituteInPlace $out/bin/aux/bpst.rc \
+                --replace-fail "/bin/date" "${pkgs._9base}/bin/date"
+
             cp ${initrcFile} $out/etc/initrc.local
+
+            rm -rf $out/apps/bridge $out/apps/dirdir
+            cp -r ${bridge} $out/apps/bridge
+            cp -r ${dirdir} $out/apps/dirdir
+            cp -r ${barf} $out/apps/barf
         '';
     };
 in
