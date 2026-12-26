@@ -13,7 +13,8 @@
         containers.enabledContainers = [
             "continuwuity"
             "web"
-            "cgit"
+            # "cgit"
+            # "iocaine"
             "murmur"
         ];
 
