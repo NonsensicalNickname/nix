@@ -43,13 +43,6 @@
 
         # GUI apps
 
-        # GUI game
-        quake3e
-        heroic
-        prismlauncher
-        gale
-        r2modman
-
         # GUI other
         angryipscanner
         chromium

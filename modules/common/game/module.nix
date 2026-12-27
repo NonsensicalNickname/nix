@@ -29,6 +29,15 @@ in
     environment.systemPackages = mkIf game (
         with pkgs;
         [
+            quake3e
+            xonotic
+            ut1999
+            ut2004
+            heroic
+            prismlauncher
+            gale
+            r2modman
+
             (olympus.override { celesteWrapper = "steam-run"; })
             (retroarch.withCores (
                 cores: with cores; [
