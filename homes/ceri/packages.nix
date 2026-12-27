@@ -20,7 +20,7 @@
         file
         sox
         mpris-scrobbler
-        # mprisence
+        mprisence
 
         wl-clipboard
         microfetch
@@ -54,7 +54,6 @@
         angryipscanner
         chromium
         slack
-        qutebrowser
         krita
         pwvucontrol
         nicotine-plus
@@ -78,12 +77,10 @@
         jdk17
         python3
         mlton
-        ghc
-        ormolu
         zig
         haskellPackages.hoogle
         haskell-language-server
-        # gforth
+        gforth
 
         # PL utils
         valgrind

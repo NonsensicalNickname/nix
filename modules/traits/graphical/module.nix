@@ -1,6 +1,5 @@
 {
     pkgs,
-    inputs,
     ...
 }:
 {
@@ -34,15 +33,15 @@
         theme = "catppuccin-macchiato-mauve";
     };
 
-    environment.systemPackages = [
+    environment.systemPackages = with pkgs; [
         (pkgs.catppuccin-sddm.override {
             flavor = "macchiato";
             accent = "mauve";
         })
 
-        pkgs.mumble
-        pkgs.chameleos
-        pkgs.wob
-        inputs.sable.packages.x86_64-linux.sable-desktop
+        mumble
+        chameleos
+        wob
+        sable-desktop
     ];
 }

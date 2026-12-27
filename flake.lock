@@ -289,8 +289,7 @@
         "home-manager": "home-manager",
         "niri": "niri",
         "nixpkgs": "nixpkgs",
-        "nvf": "nvf",
-        "sable": "sable"
+        "nvf": "nvf"
       }
     },
     "rust-analyzer-src": {
@@ -307,48 +306,6 @@
         "owner": "rust-lang",
         "ref": "nightly",
         "repo": "rust-analyzer",
-        "type": "github"
-      }
-    },
-    "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "sable",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798101307,
-        "narHash": "sha256-haDRG2CRLc/xHMMx4mXyP+V4gugRZKQ7KT8Dy5EJBPM=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "1d4d0e1bdcafcbabe88c47b106d403765008b47e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "sable": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1798266691,
-        "narHash": "sha256-JxPrBI0d51DuOsd5KYLwXxw68oRO7Q8nUCNgwJ3H79Y=",
-        "owner": "sableclient",
-        "repo": "sable-next",
-        "rev": "3b02ccd51630beacdd8de5d41c700ef14ed9aaf3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sableclient",
-        "repo": "sable-next",
         "type": "github"
       }
     },
