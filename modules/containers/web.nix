@@ -2,8 +2,8 @@
 let
     sitesRepo = pkgs.fetchgit {
         url = "https://git.cdwn.gay/personal-site";
-        rev = "d1c3adf94384caf7ebc13367452825a4eefe334c";
-        hash = "sha256-jQDwXchBDHnRfsWzBDHQ05mGXD6RL137PaOr13GbvDw=";
+        rev = "850a8b9f5182aff42f183cb08a7fdeffbbc0a0fb";
+        hash = "sha256-z4UwRpNZKxVkUNZxEfftTZ3O4eNicH6+RkS9pQvIbhc=";
     };
 
     pkgPath = "${pkgs._9base}/bin ${pkgs.coreutils}/bin ${pkgs.gawk}/bin ${pkgs.recutils}/bin";
@@ -42,16 +42,33 @@ let
         '';
     };
 
-    bridge = pkgs.fetchgit {
-        url = "https://github.com/RisingThumb/bridge";
-        rev = "4827dc42cb823841f9025c76d6e1b27bfa5eb9db";
-        hash = "sha256-MDJvc5FooUPIyh7hP4+2EmQAdnMMNURkJYfW5MpDNus=";
-    };
-
     dirdir = pkgs.fetchgit {
         url = "https://github.com/RisingThumb/dirdir";
         rev = "584ed1be527ce461d92815f9605991ac42762be7";
         hash = "sha256-vw7AVxxmj9LhJZNGSIPoP+xO9yVrqPQaemwCnSCAwbY=";
+    };
+
+    commentsDir = "/var/www/cdwn.gay/comments";
+
+    bridge = pkgs.stdenv.mkDerivation {
+        pname = "bridge";
+        version = "1.0";
+
+        src = pkgs.fetchgit {
+            url = "https://github.com/RisingThumb/bridge";
+            rev = "4827dc42cb823841f9025c76d6e1b27bfa5eb9db";
+            hash = "sha256-MDJvc5FooUPIyh7hP4+2EmQAdnMMNURkJYfW5MpDNus=";
+        };
+
+        installPhase = ''
+            mkdir $out
+            cp -r * $out/
+
+            substituteInPlace $out/app.rc \
+                --replace-fail \
+                    "comments_dir=\$sitedir\$req_path'_werc/comments'" \
+                    "comments_dir='${commentsDir}/'\$req_path"  
+        '';
     };
 
     goralog = pkgs.stdenv.mkDerivation {
@@ -122,6 +139,7 @@ let
                 body="$(echo "$line" | cut -d ' ' -f 2)"
 
                 if [[ $type = user ]]; then
+                    local IFS=" "
                     name="$(echo $body | cut -d ":" -f 1)"
                     pw="$(echo $body | cut -d ":" -f 2)"
 
@@ -186,6 +204,7 @@ let
             rm -rf $out/apps/bridge $out/apps/dirdir
             cp -r ${bridge} $out/apps/bridge
             cp -r ${dirdir} $out/apps/dirdir
+
             cp -r ${barf} $out/apps/barf
             cp -r ${goralog} $out/apps/goralog
             cp -r ${metadata} $out/apps/metadata
@@ -199,6 +218,14 @@ in
         80
         443
     ];
+
+    bindMounts = {
+        "${commentsDir}" = {
+            hostPath = "/home/ceri/cdwn.gay/comments";
+            isReadOnly = false;
+        };
+    };
+
     extraConfig =
         let
             wercCgi = pkgs.writeShellScript "werc-cgi.rc" ''

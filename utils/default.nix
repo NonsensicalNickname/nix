@@ -19,6 +19,7 @@ in
             allowedTCPPorts ? [ ],
             allowedUDPPorts ? [ ],
             extraConfig ? { },
+            bindMounts ? { },
             ...
         }:
         {
@@ -26,6 +27,7 @@ in
             body = {
                 autoStart = true;
                 privateNetwork = true;
+                inherit bindMounts;
 
                 hostBridge = "br-containers";
                 localAddress = "10.100.0.${toString number}/24";
