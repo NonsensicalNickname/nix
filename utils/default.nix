@@ -19,6 +19,7 @@ in
             allowedTCPPorts ? [ ],
             allowedUDPPorts ? [ ],
             extraConfig ? { },
+            extraModules ? [ ],
             bindMounts ? { },
             ...
         }:
@@ -32,19 +33,16 @@ in
                 hostBridge = "br-containers";
                 localAddress = "10.100.0.${toString number}/24";
 
-                config =
-                    {
-                        config,
-                        ...
-                    }:
-                    mkMerge [
+                config = { config, lib, ... }: {
+                    imports = extraModules;
+
+                    config = mkMerge [
                         extraConfig
                         {
                             networking = mkMerge [
                                 {
                                     firewall = {
-                                        inherit allowedTCPPorts;
-                                        inherit allowedUDPPorts;
+                                        inherit allowedTCPPorts allowedUDPPorts;
                                     };
                                 }
                                 (mkIf needsNetwork {
@@ -61,6 +59,7 @@ in
                             system.stateVersion = config.system.nixos.release;
                         }
                     ];
+                };
             };
         };
 }

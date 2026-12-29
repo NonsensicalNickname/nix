@@ -1,4 +1,5 @@
 {
+    inputs,
     config,
     pkgs,
     lib,
@@ -14,6 +15,7 @@ let
             (
                 containerFile:
                 (import containerFile) {
+                    inherit inputs;
                     inherit config;
                     inherit pkgs;
                     inherit lib;
@@ -21,8 +23,9 @@ let
             )
             [
                 ./murmur.nix
-                ./web.nix
+                ./web
                 ./continuwuity.nix
+                # ./iocaine.nix
                 ./cgit
             ];
 

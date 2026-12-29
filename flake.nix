@@ -2,7 +2,7 @@
     description = "gay little system";
 
     inputs = {
-        nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";
+        nixpkgs.url = "github:vpayno/nixpkgs?ref=master-fix-module-cgit";
 
         flake-parts.url = "github:hercules-ci/flake-parts";
         flake-parts.inputs.nixpkgs.follows = "nixpkgs";
@@ -24,6 +24,9 @@
 
         frc-nix.url = "github:frc4451/frc-nix?ref=season/2026";
         frc-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+        werc-flake.url = "git+https://git.cdwn.gay/werc-flake";
+        werc-flake.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     outputs =
