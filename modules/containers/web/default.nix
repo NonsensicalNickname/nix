@@ -1,6 +1,7 @@
 {
     inputs,
     pkgs,
+    lib,
     ...
 }:
 let
@@ -29,14 +30,13 @@ in
 
     extraModules = [
         inputs.werc-flake.nixosModules.werc
+    ];
 
-        ({ config, pkgs, ... }: {
-            services.werc.package =
-                let
-                    cfg = config.services.werc;
-                    oldWerc = inputs.werc-flake.lib.mkWercPackage pkgs cfg;
-                in
-                oldWerc.overrideAttrs (old: {
+    extraConfig = {
+        services.werc = {
+            enable = true;
+            packageOverrides = (
+                old: {
                     src = pkgs.applyPatches {
                         src = pkgs.fetchgit {
                             url = "git://shithub.us/sl/werc";
@@ -51,25 +51,23 @@ in
                         substituteInPlace $out/bin/cgilib.rc \
                             --replace-fail "/usr/bin" "${pkgs.coreutils}/bin"
                     '';
-                });
-        })
-    ];
-    extraConfig = {
-        services.werc = {
-            enable = true;
+                }
+            );
+
             inherit sitesPath;
+            inherit (import ./apps.nix pkgs) apps;
+
+            extraConfig = "formatter=(fltr_cache md2html.awk)";
             users = [
                 {
                     name = "ceridwen";
-                    password = "woof";
+                    password = lib.readFile ./password;
                 }
                 {
                     name = "admin";
                     members = "ceridwen";
                 }
             ];
-            extraConfig = "formatter=(fltr_cache md2html.awk)";
-            inherit (import ./apps.nix pkgs) apps;
         };
     };
     nginxHost = {
