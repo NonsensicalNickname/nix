@@ -1,7 +1,7 @@
 {
     inputs,
     pkgs,
-    lib,
+    config,
     ...
 }:
 let
@@ -61,7 +61,7 @@ in
             users = [
                 {
                     name = "ceridwen";
-                    password = lib.readFile ./password;
+                    passwordCommand = "cat ${config.age.secrets.website-admin.path}";
                 }
                 {
                     name = "admin";

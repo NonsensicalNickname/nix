@@ -104,11 +104,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798514847,
-        "narHash": "sha256-3JEi7V0iguDOFAt252uRymEme2RdtOt9zOkLywt3ktw=",
+        "lastModified": 1798625128,
+        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "eb92f53d53ba13dfb5066c8441e845a808005fd5",
+        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
         "type": "github"
       },
       "original": {
@@ -317,11 +317,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798532503,
-        "narHash": "sha256-1QQgWnXfVw1rVsb/hjWmnBD7f2D+IPnXZm2eRm1fpqg=",
+        "lastModified": 1798627543,
+        "narHash": "sha256-G1MpbiBwOEH5cU8Z8JvBmJN0+oypq3J2dweBsoh8S/s=",
         "ref": "refs/heads/main",
-        "rev": "0dfddc4157616a5aabcd9cff5de56af128d5ef8e",
-        "revCount": 4,
+        "rev": "c74a4f77df6c94e82efeab98f663eaa601c03194",
+        "revCount": 9,
         "type": "git",
         "url": "https://git.cdwn.gay/werc-flake"
       },

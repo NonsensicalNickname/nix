@@ -5,4 +5,8 @@ in
     "email-app-password.age".publicKeys = [
         ceridwenSecrets
     ];
+
+    "website-admin.age".publicKeys = [
+        ceridwenSecrets
+    ];
 }

@@ -14,5 +14,11 @@
             owner = "ceri";
             mode = "1400";
         };
+
+        website-admin = {
+            file = ./website-admin.age;
+            owner = "ceri";
+            mode = "1400";
+        };
     };
 }
