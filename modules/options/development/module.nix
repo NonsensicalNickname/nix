@@ -28,6 +28,7 @@ in
 
             frc.enable = mkEnableWithAll "frc";
             rust.enable = mkEnableWithAll "rust";
+            haskell.enable = mkEnableWithAll "haskell";
         };
 
         emacs = {

@@ -14,6 +14,7 @@ in
 
         shellAliases = {
             v = "nvim";
+            e = "emacsclient";
             m = "math";
             now = "cal && echo && date";
 

@@ -21,5 +21,7 @@ in
             ])
             pkgs.rust-analyzer
         ];
+
+        modules.development.emacs.packages = [ "rust-mode" ];
     };
 }
